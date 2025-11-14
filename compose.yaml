@@ -1,0 +1,13 @@
+services:
+  ova-service:
+    image: 'esteban429/ova-service'
+    ports:
+      -'8080:8080'
+
+    profiles:
+      - app
+    networks:
+      - red-backend-app
+networks:
+  red-backend-app:
+    driver: bridge
