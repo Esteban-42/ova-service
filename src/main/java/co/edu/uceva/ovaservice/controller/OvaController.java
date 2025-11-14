@@ -1,48 +1,99 @@
 package co.edu.uceva.ovaservice.controller;
 
-
+import co.edu.uceva.ovaservice.model.BiseccionRequest;
+import co.edu.uceva.ovaservice.model.CifradoRequest;
 import co.edu.uceva.ovaservice.model.Ova;
+import co.edu.uceva.ovaservice.service.BiseccionService;
+import co.edu.uceva.ovaservice.service.CesarService;
+import co.edu.uceva.ovaservice.service.EscitalaService;
 import co.edu.uceva.ovaservice.service.OvaService;
-import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
-@RequestMapping("/api/ovas")
+@RequestMapping("/api/ova")
+@CrossOrigin(origins = "*")
 public class OvaController {
-    private final OvaService service;
-    public OvaController(OvaService service) { this.service = service; }
 
-    @PostMapping
-    public ResponseEntity<Ova> create(@RequestBody Ova ova) {
-        Ova created = service.create(ova);
-        return ResponseEntity.created(URI.create("/api/ovas/" + created.getId())).body(created);
+    @Autowired
+    private BiseccionService biseccionService;
+
+    @Autowired
+    private CesarService cesarService;
+
+    @Autowired
+    private EscitalaService escitalaService;
+
+    @Autowired
+    private OvaService ovaService;
+
+    @GetMapping("/curso/{cursoId}")
+    public List<Ova> obtenerOvasPorCurso(@PathVariable Long cursoId) {
+        return ovaService.obtenerOvasPorCurso(cursoId);
     }
 
-    @GetMapping
-    public List<Ova> list(@RequestParam(value = "q", required = false) String q) {
-        return service.findAll(q);
+    @GetMapping("/ping")
+    public String ping() {
+        return "OVA-SERVICE OK";
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Ova> getById(@PathVariable Long id) {
-        return service.findById(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
-    }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Ova> update(@PathVariable Long id, @RequestBody Ova ova) {
+    @PostMapping("/analisis-numerico")
+    public Map<String, Object> metodoBiseccion(@RequestBody BiseccionRequest request) {
+        Map<String, Object> respuesta = new HashMap<>();
         try {
-            return ResponseEntity.ok(service.update(id, ova));
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
+            double raiz = biseccionService.metodoBiseccion(
+                    request.getFuncion(),
+                    request.getA(),
+                    request.getB(),
+                    request.getTolerancia(),
+                    request.getIteraciones()
+            );
+            respuesta.put("curso", "Análisis Numérico");
+            respuesta.put("método", "Bisección");
+            respuesta.put("función", request.getFuncion());
+            respuesta.put("raíz_aproximada", raiz);
+        } catch (Exception e) {
+            respuesta.put("error", e.getMessage());
         }
+        return respuesta;
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.delete(id);
-        return ResponseEntity.noContent().build();
+    @PostMapping("/matematicas-discretas")
+    public Map<String, Object> procesarCifrado(@RequestBody CifradoRequest request) {
+        Map<String, Object> respuesta = new HashMap<>();
+        String resultado = "";
+
+        String tipo = request.getTipo().toLowerCase();
+        String operacion = request.getOperacion().toLowerCase();
+
+        switch (tipo) {
+            case "cesar":
+                resultado = operacion.equals("cifrar")
+                        ? cesarService.cifrar(request.getMensaje(), request.getClave())
+                        : cesarService.descifrar(request.getMensaje(), request.getClave());
+                break;
+
+            case "escitala":
+                resultado = operacion.equals("cifrar")
+                        ? escitalaService.cifrar(request.getMensaje(), request.getFilas())
+                        : escitalaService.descifrar(request.getMensaje(), request.getFilas());
+                break;
+
+            default:
+                resultado = "Tipo de OVA no reconocido";
+        }
+
+        respuesta.put("curso", "Matemáticas Discretas I");
+        respuesta.put("tipo", request.getTipo());
+        respuesta.put("operacion", request.getOperacion());
+        respuesta.put("resultado", resultado);
+
+        return respuesta;
     }
 }
+

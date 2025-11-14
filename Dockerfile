@@ -1,17 +1,6 @@
-# Imagen base con Java 17
-FROM eclipse-temurin:17-jre-alpine
-
-# Argumento que representa el jar generado por Maven
-ARG JAR_FILE=target/*.jar
-
-# Carpeta de trabajo dentro del contenedor
+FROM openjdk:21-jdk-slim
+LABEL authors="esteban429"
 WORKDIR /app
-
-# Copiar el jar del proyecto al contenedor
-COPY ${JAR_FILE} app.jar
-
-# Exponer el puerto que usa la aplicación
+COPY target/ova-service-0.0.1-SNAPSHOT.jar app.jar
 EXPOSE 8080
-
-# Comando que ejecuta el microservicio
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"

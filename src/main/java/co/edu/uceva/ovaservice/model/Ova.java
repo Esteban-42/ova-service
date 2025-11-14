@@ -1,21 +1,21 @@
 package co.edu.uceva.ovaservice.model;
 
-import jakarta.persistence.*;
-import lombok.*;
-
-@Entity
-@Table(name = "ovas")
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class Ova {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
 
-    private String titulo;
+    private Long id;
+    private String nombre;
     private String descripcion;
-    private String autor;
-    private String url;
+    private Long cursoId;
+
+    public Ova(Long id, String nombre, String descripcion, Long cursoId) {
+        this.id = id;
+        this.nombre = nombre;
+        this.descripcion = descripcion;
+        this.cursoId = cursoId;
+    }
+
+    public Long getId() { return id; }
+    public String getNombre() { return nombre; }
+    public String getDescripcion() { return descripcion; }
+    public Long getCursoId() { return cursoId; }
 }
