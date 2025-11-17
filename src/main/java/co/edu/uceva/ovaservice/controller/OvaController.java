@@ -3,6 +3,7 @@ package co.edu.uceva.ovaservice.controller;
 import co.edu.uceva.ovaservice.model.BiseccionRequest;
 import co.edu.uceva.ovaservice.model.CifradoRequest;
 import co.edu.uceva.ovaservice.model.Ova;
+import co.edu.uceva.ovaservice.model.BiseccionResponse;
 import co.edu.uceva.ovaservice.service.BiseccionService;
 import co.edu.uceva.ovaservice.service.CesarService;
 import co.edu.uceva.ovaservice.service.EscitalaService;
@@ -14,9 +15,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/api/ova")
-@CrossOrigin(origins = "*")
 public class OvaController {
 
     @Autowired
@@ -41,26 +42,15 @@ public class OvaController {
         return "OVA-SERVICE OK";
     }
 
-
     @PostMapping("/analisis-numerico")
-    public Map<String, Object> metodoBiseccion(@RequestBody BiseccionRequest request) {
-        Map<String, Object> respuesta = new HashMap<>();
-        try {
-            double raiz = biseccionService.metodoBiseccion(
-                    request.getFuncion(),
-                    request.getA(),
-                    request.getB(),
-                    request.getTolerancia(),
-                    request.getIteraciones()
-            );
-            respuesta.put("curso", "Análisis Numérico");
-            respuesta.put("método", "Bisección");
-            respuesta.put("función", request.getFuncion());
-            respuesta.put("raíz_aproximada", raiz);
-        } catch (Exception e) {
-            respuesta.put("error", e.getMessage());
-        }
-        return respuesta;
+    public BiseccionResponse metodoBiseccion(@RequestBody BiseccionRequest request) {
+        return biseccionService.metodoBiseccion(
+                request.getFuncion(),
+                request.getA(),
+                request.getB(),
+                request.getTolerancia(),
+                request.getIteraciones()
+        );
     }
 
     @PostMapping("/matematicas-discretas")
@@ -96,4 +86,3 @@ public class OvaController {
         return respuesta;
     }
 }
-
